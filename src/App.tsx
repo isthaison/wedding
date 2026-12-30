@@ -315,9 +315,6 @@ export function App() {
             >
               <SO95Logo className="h-44 w-44 sm:h-52 sm:w-52" />
             </motion.div>
-            <p className="mt-4 text-[10px] uppercase tracking-[0.26em] text-zinc-400">
-              Scan to visit isthaison.github.io
-            </p>
             <div className="relative mt-6 h-px w-48 overflow-hidden bg-white/15">
               <div className="animate-shimmer h-full w-full bg-gradient-to-r from-transparent via-gold to-transparent" />
             </div>
