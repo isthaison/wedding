@@ -761,10 +761,10 @@ export function App() {
             </div>
             <div className="mt-8 flex flex-col items-center gap-3">
               <a href="https://isthaison.github.io/" aria-label="Mở isthaison.github.io">
-                <SO95Logo className="h-36 w-36 transition-transform hover:scale-105" />
+                <SO95Logo className="h-24 w-24 transition-transform hover:scale-105" />
               </a>
-              <span className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">
-                Scan QR · isthaison.github.io
+              <span className="text-[10px] uppercase tracking-[0.28em] text-zinc-500">
+                isthaison.github.io
               </span>
             </div>
             <button
