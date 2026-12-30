@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { SiteShell } from './components/SiteShell'
 import { CinemaImage } from './components/CinemaImage'
+import { SO95Logo } from './components/SO95Logo'
 import { ambientAudio } from './ambientAudio'
 
 interface Photo {
@@ -308,12 +309,12 @@ export function App() {
               A Film By
             </motion.p>
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, filter: 'blur(8px)' }}
+              initial={{ opacity: 0, scale: 0.88, filter: 'blur(8px)' }}
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               transition={{ duration: 1, delay: 0.15 }}
-              className="font-serif text-6xl font-semibold tracking-wider text-white sm:text-7xl"
+              className="drop-shadow-[0_0_32px_rgba(231,201,143,0.28)]"
             >
-              T <span className="text-gold">&amp;</span> K
+              <SO95Logo className="h-32 w-32 sm:h-36 sm:w-36" />
             </motion.div>
             <div className="relative mt-6 h-px w-48 overflow-hidden bg-white/15">
               <div className="animate-shimmer h-full w-full bg-gradient-to-r from-transparent via-gold to-transparent" />
