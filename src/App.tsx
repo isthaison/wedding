@@ -312,10 +312,12 @@ export function App() {
               initial={{ opacity: 0, scale: 0.88, filter: 'blur(8px)' }}
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               transition={{ duration: 1, delay: 0.15 }}
-              className="drop-shadow-[0_0_32px_rgba(231,201,143,0.28)]"
             >
-              <SO95Logo className="h-32 w-32 sm:h-36 sm:w-36" />
+              <SO95Logo className="h-44 w-44 sm:h-52 sm:w-52" />
             </motion.div>
+            <p className="mt-4 text-[10px] uppercase tracking-[0.26em] text-zinc-400">
+              Scan to visit isthaison.github.io
+            </p>
             <div className="relative mt-6 h-px w-48 overflow-hidden bg-white/15">
               <div className="animate-shimmer h-full w-full bg-gradient-to-r from-transparent via-gold to-transparent" />
             </div>
@@ -759,6 +761,14 @@ export function App() {
                   Gia đình hai bên &amp; Bạn bè
                 </p>
               </div>
+            </div>
+            <div className="mt-8 flex flex-col items-center gap-3">
+              <a href="https://isthaison.github.io/" aria-label="Mở isthaison.github.io">
+                <SO95Logo className="h-36 w-36 transition-transform hover:scale-105" />
+              </a>
+              <span className="text-[10px] uppercase tracking-[0.26em] text-zinc-500">
+                Scan QR · isthaison.github.io
+              </span>
             </div>
             <button
               type="button"
