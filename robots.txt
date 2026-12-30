@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://isthaison.github.io/wedding/sitemap.xml
+Sitemap: https://isthaison.github.io/sitemap.xml
