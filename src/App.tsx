@@ -20,6 +20,7 @@ import {
   ZoomIn,
 } from 'lucide-react'
 import { SiteShell } from './components/SiteShell'
+import { CinemaImage } from './components/CinemaImage'
 import { ambientAudio } from './ambientAudio'
 
 interface Photo {
@@ -175,6 +176,7 @@ function TiltCard({
 
 export function App() {
   const [introOpen, setIntroOpen] = useState(true)
+  const [heroReady, setHeroReady] = useState(false)
   const [tab, setTab] = useState<TabId>('all')
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [likes, setLikes] = useState(520)
@@ -206,10 +208,24 @@ export function App() {
 
   const visible = tab === 'all' ? PHOTOS : PHOTOS.filter((p) => p.group === tab)
 
+  // Hold opening curtain briefly until hero develops (max 3.2s safety fallback)
   useEffect(() => {
-    const t = window.setTimeout(() => setIntroOpen(false), 2100)
-    return () => window.clearTimeout(t)
-  }, [])
+    const minTimer = window.setTimeout(() => {
+      if (heroReady) setIntroOpen(false)
+    }, 1600)
+    const maxTimer = window.setTimeout(() => setIntroOpen(false), 3200)
+    return () => {
+      window.clearTimeout(minTimer)
+      window.clearTimeout(maxTimer)
+    }
+  }, [heroReady])
+
+  // Preload next showcase scene so crossfades never flash blank
+  useEffect(() => {
+    const nextSlide = SHOWCASE[(slideIdx + 1) % SHOWCASE.length]
+    const img = new Image()
+    img.src = nextSlide.src
+  }, [slideIdx])
 
   useEffect(() => {
     return () => ambientAudio.stop()
@@ -381,12 +397,15 @@ export function App() {
           <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-20 h-20 bg-gradient-to-t from-canvas via-black/75 to-transparent" />
 
           <motion.div style={{ y: heroImageY }} className="absolute inset-0">
-            <img
+            <CinemaImage
               src="/wedding/123_6133.jpg"
               alt="Thái Sơn & Khánh Trân"
+              priority
+              onLoad={() => setHeroReady(true)}
+              wrapperClassName="h-full w-full"
               className="animate-ken-burns h-full w-full object-cover object-center opacity-50"
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-canvas" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/30 to-canvas" />
           </motion.div>
 
           <motion.div
@@ -452,16 +471,24 @@ export function App() {
         <section aria-label="Cuộn phim kỷ niệm" className="relative z-10 space-y-4 overflow-hidden border-b border-border-subtle/70 bg-black/55 py-7">
           <div className="animate-marquee-left flex w-max gap-4">
             {[...REEL_TOP, ...REEL_TOP].map((src, i) => (
-              <div key={`top-${i}`} className="h-28 w-48 shrink-0 overflow-hidden rounded-xl border border-white/10 opacity-85 hover:opacity-100 sm:h-32 sm:w-56">
-                <img src={src} alt="Khoảnh khắc cưới" loading="lazy" className="h-full w-full object-cover" />
-              </div>
+              <CinemaImage
+                key={`top-${i}`}
+                src={src}
+                alt="Khoảnh khắc cưới"
+                wrapperClassName="h-28 w-48 shrink-0 rounded-xl border border-white/10 opacity-85 hover:opacity-100 sm:h-32 sm:w-56"
+                className="h-full w-full object-cover"
+              />
             ))}
           </div>
           <div className="animate-marquee-right flex w-max gap-4">
             {[...REEL_BOTTOM, ...REEL_BOTTOM].map((src, i) => (
-              <div key={`bot-${i}`} className="h-28 w-48 shrink-0 overflow-hidden rounded-xl border border-white/10 opacity-75 hover:opacity-100 sm:h-32 sm:w-56">
-                <img src={src} alt="Khoảnh khắc cưới" loading="lazy" className="h-full w-full object-cover" />
-              </div>
+              <CinemaImage
+                key={`bot-${i}`}
+                src={src}
+                alt="Khoảnh khắc cưới"
+                wrapperClassName="h-28 w-48 shrink-0 rounded-xl border border-white/10 opacity-75 hover:opacity-100 sm:h-32 sm:w-56"
+                className="h-full w-full object-cover"
+              />
             ))}
           </div>
         </section>
@@ -479,7 +506,13 @@ export function App() {
                   transition={{ duration: 0.95, ease: [0.22, 1, 0.36, 1] }}
                   className="absolute inset-0"
                 >
-                  <img src={activeSlide.src} alt={activeSlide.title} className="h-full w-full object-cover" />
+                  <CinemaImage
+                    src={activeSlide.src}
+                    alt={activeSlide.title}
+                    priority
+                    wrapperClassName="h-full w-full"
+                    className="h-full w-full object-cover"
+                  />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/35" />
                 </motion.div>
               </AnimatePresence>
@@ -572,11 +605,11 @@ export function App() {
                 className="group"
               >
                 <TiltCard className="overflow-hidden rounded-[2rem] border border-white/10 bg-surface shadow-2xl">
-                  <img
+                  <CinemaImage
                     src={scene.src}
                     alt={scene.title}
-                    loading="lazy"
-                    className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    wrapperClassName="aspect-[4/3] w-full"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </TiltCard>
               </motion.div>
@@ -677,10 +710,10 @@ export function App() {
                     photo.span === 'wide' ? 'sm:col-span-2' : ''
                   } ${photo.span === 'tall' ? 'sm:row-span-2' : ''}`}
                 >
-                  <img
+                  <CinemaImage
                     src={photo.src}
                     alt={photo.alt}
-                    loading="lazy"
+                    wrapperClassName="h-full w-full"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
@@ -792,10 +825,12 @@ export function App() {
                 onClick={(e) => e.stopPropagation()}
                 className="flex max-h-[76vh] max-w-[90vw] flex-col items-center gap-3"
               >
-                <img
+                <CinemaImage
                   src={visible[lightboxIndex].src}
                   alt={visible[lightboxIndex].alt}
-                  className="max-h-[70vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
+                  priority
+                  wrapperClassName="max-h-[70vh] max-w-[90vw] rounded-2xl shadow-2xl"
+                  className="max-h-[70vh] max-w-[90vw] rounded-2xl object-contain"
                 />
                 <figcaption className="text-xs font-medium tracking-widest text-gold/90 uppercase">
                   {visible[lightboxIndex].alt} · {lightboxIndex + 1} / {visible.length}
