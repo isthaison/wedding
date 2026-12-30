@@ -1,0 +1,23 @@
+{
+  "name": "wedding-guestbook-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-30",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://isthaison.github.io",
+    "TURNSTILE_HOSTNAMES": "isthaison.github.io",
+    "TURNSTILE_ACTION": "wedding_wish"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wedding-guestbook",
+      "database_id": "51fbed5c-1ca5-4dce-a5d8-a610c4ce2bda"
+    }
+  ]
+}

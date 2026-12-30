@@ -22,6 +22,7 @@ import {
 import { SiteShell } from './components/SiteShell'
 import { CinemaImage } from './components/CinemaImage'
 import { SO95Logo } from './components/SO95Logo'
+import { Guestbook } from './components/Guestbook'
 import { ambientAudio } from './ambientAudio'
 import { PHOTOS } from './galleryData'
 
@@ -350,6 +351,7 @@ export function App() {
           { label: 'Phim', href: '#cinema' },
           { label: 'Câu chuyện', href: '#story' },
           { label: 'Thư viện', href: '#gallery' },
+          { label: 'Lưu bút', href: '#guestbook' },
           { label: 'Credits', href: '#credits' },
         ].map((item) => (
           <a
@@ -770,6 +772,9 @@ export function App() {
             </AnimatePresence>
           </motion.div>
         </section>
+
+        {/* Secure Wedding Guestbook (Cloudflare Workers + D1 + Turnstile) */}
+        <Guestbook />
 
         {/* Film End Credits */}
         <section id="credits" className="relative z-10 border-t border-border-subtle/70 bg-black/55 py-24 text-center">
