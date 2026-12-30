@@ -491,6 +491,14 @@ export function App() {
                 <ArrowDown className="h-4 w-4" />
               </a>
 
+              <a
+                href="#guestbook"
+                className="inline-flex items-center gap-2 rounded-full border border-pink-300/40 bg-pink-500/15 px-5 py-3 text-sm font-medium text-pink-100 backdrop-blur-md transition-all hover:scale-[1.04] hover:border-pink-300/70 hover:bg-pink-500/25"
+              >
+                <Heart className="h-4 w-4 fill-pink-400 text-pink-400" />
+                Gửi lời chúc
+              </a>
+
               <button
                 type="button"
                 onClick={toggleSound}
