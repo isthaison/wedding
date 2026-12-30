@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 interface CinemaImageProps {
   src: string
+  blurSrc?: string
   alt: string
   className?: string
   wrapperClassName?: string
@@ -12,6 +13,7 @@ interface CinemaImageProps {
 
 export function CinemaImage({
   src,
+  blurSrc,
   alt,
   className = '',
   wrapperClassName = '',
@@ -39,17 +41,29 @@ export function CinemaImage({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#0c0c12] ${wrapperClassName}`}>
-      {/* Darkroom shimmer skeleton while image develops */}
+    <div className={`relative overflow-hidden bg-[#09090f] ${wrapperClassName}`}>
+      {/* Instant LQIP blurred film-frame backdrop (zero spinner, pure cinema!) */}
+      {blurSrc && !errored && (
+        <img
+          src={blurSrc}
+          alt=""
+          aria-hidden="true"
+          decoding="sync"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl"
+          style={{
+            opacity: loaded ? 0 : 1,
+            transition: 'opacity 750ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        />
+      )}
+
+      {/* Subtle sweeping champagne light sheen while developing */}
       {!loaded && !errored && (
         <div
           aria-hidden="true"
-          className="absolute inset-0 overflow-hidden bg-gradient-to-br from-[#101018] via-[#151522] to-[#0a0a10]"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          <div className="animate-shimmer absolute inset-0 bg-gradient-to-r from-transparent via-gold/12 to-transparent" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <span className="h-6 w-6 rounded-full border border-gold/30 border-t-gold/80 animate-spin" />
-          </div>
+          <div className="animate-shimmer h-full w-full bg-gradient-to-r from-transparent via-gold/15 to-transparent" />
         </div>
       )}
 
@@ -69,9 +83,10 @@ export function CinemaImage({
           onError={() => setErrored(true)}
           onClick={onClick}
           style={{
-            transition: 'opacity 850ms cubic-bezier(0.22, 1, 0.36, 1), filter 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 950ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transition:
+              'opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), filter 950ms cubic-bezier(0.22, 1, 0.36, 1), transform 1000ms cubic-bezier(0.22, 1, 0.36, 1)',
             opacity: loaded ? 1 : 0,
-            filter: loaded ? 'blur(0px)' : 'blur(14px)',
+            filter: loaded ? 'blur(0px)' : 'blur(16px)',
           }}
           className={className}
         />

@@ -23,50 +23,25 @@ import { SiteShell } from './components/SiteShell'
 import { CinemaImage } from './components/CinemaImage'
 import { SO95Logo } from './components/SO95Logo'
 import { ambientAudio } from './ambientAudio'
+import { PHOTOS } from './galleryData'
 
-interface Photo {
-  src: string
-  alt: string
-  group: 'featured' | 'album' | 'moments'
-  span?: 'tall' | 'wide'
-}
-
-const PHOTOS: Photo[] = [
-  { src: '/wedding/123_6133.jpg', alt: 'Thái Sơn & Khánh Trân', group: 'featured', span: 'wide' },
-  { src: '/wedding/123_6433.jpg', alt: 'Khoảnh khắc yêu thương', group: 'featured', span: 'tall' },
-  { src: '/wedding/20240519122511_IMG_9785.JPG', alt: 'Cùng nhau đi khắp thế gian', group: 'featured' },
-  ...Array.from({ length: 10 }, (_, i) => ({
-    src: `/wedding/tskt/ab25x35/album 25x35. (${i + 1}).jpg`,
-    alt: `Album cưới · Trang ${i + 1}`,
-    group: 'album' as const,
-    span: i === 0 || i === 5 ? ('wide' as const) : undefined,
-  })),
-  { src: '/wedding/tskt/anhle/123_6093.jpg', alt: 'Kỷ niệm 01', group: 'moments' },
-  { src: '/wedding/tskt/anhle/123_6200.jpg', alt: 'Kỷ niệm 02', group: 'moments', span: 'tall' },
-  { src: '/wedding/tskt/anhle/123_6212.jpg', alt: 'Kỷ niệm 03', group: 'moments' },
-  { src: '/wedding/tskt/anhle/123_6238.jpg', alt: 'Kỷ niệm 04', group: 'moments' },
-  { src: '/wedding/tskt/anhle/123_6241.jpg', alt: 'Kỷ niệm 05', group: 'moments' },
-  { src: '/wedding/tskt/anhle/123_6260.jpg', alt: 'Kỷ niệm 06', group: 'moments' },
-  { src: '/wedding/tskt/anhle/123_6261.jpg', alt: 'Kỷ niệm 07', group: 'moments' },
-  { src: '/wedding/tskt/anhle/123_6266.jpg', alt: 'Kỷ niệm 08', group: 'moments' },
-  { src: '/wedding/tskt/anhle/123_6439.jpg', alt: 'Kỷ niệm 09', group: 'moments' },
-]
+const byId = (id: string) => PHOTOS.find((p) => p.id === id) ?? PHOTOS[0]
 
 const SHOWCASE = [
   {
-    src: '/wedding/123_6133.jpg',
+    photo: byId('p01'),
     chapter: 'ACT I',
     title: 'Ánh nhìn đầu tiên',
     caption: 'Giữa thế giới vội vã, hai trái tim bỗng chậm lại và nhận ra nhau.',
   },
   {
-    src: '/wedding/123_6433.jpg',
+    photo: byId('p02'),
     chapter: 'ACT II',
     title: 'Nụ cười bình yên',
     caption: 'Chẳng cần lời hứa hoa mỹ, chỉ cần mỗi sớm mai đều có nhau bên cạnh.',
   },
   {
-    src: '/wedding/20240519122511_IMG_9785.JPG',
+    photo: byId('p03'),
     chapter: 'ACT III',
     title: 'Trọn đời bên nhau',
     caption: 'Viết tiếp những chương đẹp nhất của Thái Sơn & Khánh Trân.',
@@ -78,35 +53,20 @@ const EDITORIAL_SCENES = [
     act: 'CHƯƠNG I · CHẠM',
     title: 'Mọi điều đẹp nhất đều bắt đầu từ một cái chạm',
     text: 'Cuộc sống trở nên tươi đẹp không phải vì hoàn hảo, mà vì chúng ta đặt trọn trái tim vào từng khoảnh khắc bên nhau.',
-    src: '/wedding/123_6433.jpg',
+    photo: byId('p02'),
     reverse: false,
   },
   {
     act: 'CHƯƠNG II · YÊU & THƯƠNG',
     title: 'Từ những chuyến đi nhỏ đến một mái nhà lớn',
     text: 'Từng nụ cười, từng cái nắm tay và sự thấu hiểu lặng thầm đã dệt nên câu chuyện tình yêu dịu dàng và bền chặt.',
-    src: '/wedding/tskt/ab25x35/album 25x35. (1).jpg',
+    photo: byId('p04'),
     reverse: true,
   },
 ]
 
-const REEL_TOP = [
-  '/wedding/123_6133.jpg',
-  '/wedding/tskt/ab25x35/album 25x35. (2).jpg',
-  '/wedding/123_6433.jpg',
-  '/wedding/tskt/anhle/123_6093.jpg',
-  '/wedding/tskt/ab25x35/album 25x35. (4).jpg',
-  '/wedding/20240519122511_IMG_9785.JPG',
-]
-
-const REEL_BOTTOM = [
-  '/wedding/tskt/anhle/123_6238.jpg',
-  '/wedding/tskt/ab25x35/album 25x35. (6).jpg',
-  '/wedding/tskt/anhle/123_6260.jpg',
-  '/wedding/tskt/ab25x35/album 25x35. (8).jpg',
-  '/wedding/tskt/anhle/123_6439.jpg',
-  '/wedding/tskt/ab25x35/album 25x35. (10).jpg',
-]
+const REEL_TOP = ['p01', 'p05', 'p02', 'p14', 'p07', 'p03'].map(byId)
+const REEL_BOTTOM = ['p17', 'p09', 'p19', 'p11', 'p22', 'p13'].map(byId)
 
 const TABS = [
   { id: 'all', label: 'Tất cả' },
@@ -208,24 +168,24 @@ export function App() {
   const interludeY = useTransform(interludeScroll, [0, 1], ['-12%', '12%'])
 
   const visible = tab === 'all' ? PHOTOS : PHOTOS.filter((p) => p.group === tab)
+  const heroPhoto = byId('p01')
+  const interludePhoto = byId('p03')
 
-  // Hold opening curtain briefly until hero develops (max 3.2s safety fallback)
   useEffect(() => {
     const minTimer = window.setTimeout(() => {
       if (heroReady) setIntroOpen(false)
-    }, 1600)
-    const maxTimer = window.setTimeout(() => setIntroOpen(false), 3200)
+    }, 1500)
+    const maxTimer = window.setTimeout(() => setIntroOpen(false), 3000)
     return () => {
       window.clearTimeout(minTimer)
       window.clearTimeout(maxTimer)
     }
   }, [heroReady])
 
-  // Preload next showcase scene so crossfades never flash blank
   useEffect(() => {
     const nextSlide = SHOWCASE[(slideIdx + 1) % SHOWCASE.length]
     const img = new Image()
-    img.src = nextSlide.src
+    img.src = nextSlide.photo.full
   }, [slideIdx])
 
   useEffect(() => {
@@ -304,7 +264,7 @@ export function App() {
               initial={{ opacity: 0, letterSpacing: '0.5em' }}
               animate={{ opacity: 1, letterSpacing: '0.32em' }}
               transition={{ duration: 0.9 }}
-              className="mb-4 text-[11px] uppercase text-gold/80"
+              className="mb-5 text-[11px] uppercase text-gold/80"
             >
               A Film By
             </motion.p>
@@ -313,15 +273,15 @@ export function App() {
               animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
               transition={{ duration: 1, delay: 0.15 }}
             >
-              <SO95Logo className="h-44 w-44 sm:h-52 sm:w-52" />
+              <SO95Logo className="h-36 w-36 sm:h-40 sm:w-40" />
             </motion.div>
-            <div className="relative mt-6 h-px w-48 overflow-hidden bg-white/15">
+            <div className="relative mt-7 h-px w-48 overflow-hidden bg-white/15">
               <div className="animate-shimmer h-full w-full bg-gradient-to-r from-transparent via-gold to-transparent" />
             </div>
             <button
               type="button"
               onClick={() => setIntroOpen(false)}
-              className="mt-10 cursor-pointer text-[11px] uppercase tracking-[0.25em] text-zinc-500 hover:text-gold transition-colors"
+              className="mt-10 cursor-pointer text-[11px] uppercase tracking-[0.25em] text-zinc-500 transition-colors hover:text-gold"
             >
               Bỏ qua intro
             </button>
@@ -330,11 +290,9 @@ export function App() {
       </AnimatePresence>
 
       <SiteShell activePath="/wedding/">
-        {/* Film grain + Vignette */}
         <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-[55]" />
         <div aria-hidden="true" className="vignette pointer-events-none fixed inset-0 z-[54]" />
 
-        {/* Cursor spotlight */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-[5] hidden md:block"
@@ -343,13 +301,11 @@ export function App() {
           }}
         />
 
-        {/* Cinema progress line */}
         <motion.div
           style={{ scaleX }}
           className="fixed top-0 right-0 left-0 z-[65] h-[2px] origin-left bg-gradient-to-r from-indigo-400 via-pink-400 to-gold"
         />
 
-        {/* Ambient floating bokeh */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
           {AMBIENT_DOTS.map((d) => (
             <span
@@ -369,7 +325,6 @@ export function App() {
           ))}
         </div>
 
-        {/* Floating burst hearts */}
         <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 bottom-20 z-[70]">
           {hearts.map((h) => (
             <span
@@ -382,9 +337,8 @@ export function App() {
           ))}
         </div>
 
-        {/* Cinema HUD Bottom-Left */}
         <div className="fixed bottom-6 left-5 z-50 hidden items-center gap-2 rounded-full border border-white/15 bg-black/60 px-3.5 py-2 text-[10px] font-medium tracking-[0.2em] text-zinc-300 uppercase backdrop-blur-xl sm:inline-flex">
-          <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" />
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
           24 FPS · 2.39:1 · {activeSlide.chapter}
         </div>
 
@@ -398,8 +352,9 @@ export function App() {
 
           <motion.div style={{ y: heroImageY }} className="absolute inset-0">
             <CinemaImage
-              src="/wedding/123_6133.jpg"
-              alt="Thái Sơn & Khánh Trân"
+              src={heroPhoto.full}
+              blurSrc={heroPhoto.blur}
+              alt={heroPhoto.alt}
               priority
               onLoad={() => setHeroReady(true)}
               wrapperClassName="h-full w-full"
@@ -467,25 +422,27 @@ export function App() {
           </motion.div>
         </section>
 
-        {/* Dual-Row Counter-Scrolling Cinema Filmstrip */}
+        {/* Dual-Row Counter-Scrolling Cinema Filmstrip (fast thumb + LQIP blur-up!) */}
         <section aria-label="Cuộn phim kỷ niệm" className="relative z-10 space-y-4 overflow-hidden border-b border-border-subtle/70 bg-black/55 py-7">
           <div className="animate-marquee-left flex w-max gap-4">
-            {[...REEL_TOP, ...REEL_TOP].map((src, i) => (
+            {[...REEL_TOP, ...REEL_TOP].map((photo, i) => (
               <CinemaImage
-                key={`top-${i}`}
-                src={src}
-                alt="Khoảnh khắc cưới"
+                key={`top-${photo.id}-${i}`}
+                src={photo.thumb}
+                blurSrc={photo.blur}
+                alt={photo.alt}
                 wrapperClassName="h-28 w-48 shrink-0 rounded-xl border border-white/10 opacity-85 hover:opacity-100 sm:h-32 sm:w-56"
                 className="h-full w-full object-cover"
               />
             ))}
           </div>
           <div className="animate-marquee-right flex w-max gap-4">
-            {[...REEL_BOTTOM, ...REEL_BOTTOM].map((src, i) => (
+            {[...REEL_BOTTOM, ...REEL_BOTTOM].map((photo, i) => (
               <CinemaImage
-                key={`bot-${i}`}
-                src={src}
-                alt="Khoảnh khắc cưới"
+                key={`bot-${photo.id}-${i}`}
+                src={photo.thumb}
+                blurSrc={photo.blur}
+                alt={photo.alt}
                 wrapperClassName="h-28 w-48 shrink-0 rounded-xl border border-white/10 opacity-75 hover:opacity-100 sm:h-32 sm:w-56"
                 className="h-full w-full object-cover"
               />
@@ -499,7 +456,7 @@ export function App() {
             <div className="relative aspect-[16/9] min-h-[340px] w-full overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={activeSlide.src}
+                  key={activeSlide.photo.id}
                   initial={{ opacity: 0, scale: 1.08 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.97 }}
@@ -507,13 +464,14 @@ export function App() {
                   className="absolute inset-0"
                 >
                   <CinemaImage
-                    src={activeSlide.src}
+                    src={activeSlide.photo.full}
+                    blurSrc={activeSlide.photo.blur}
                     alt={activeSlide.title}
                     priority
                     wrapperClassName="h-full w-full"
                     className="h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/35" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-black/35" />
                 </motion.div>
               </AnimatePresence>
 
@@ -606,7 +564,8 @@ export function App() {
               >
                 <TiltCard className="overflow-hidden rounded-[2rem] border border-white/10 bg-surface shadow-2xl">
                   <CinemaImage
-                    src={scene.src}
+                    src={scene.photo.full}
+                    blurSrc={scene.photo.blur}
                     alt={scene.title}
                     wrapperClassName="aspect-[4/3] w-full"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -638,13 +597,16 @@ export function App() {
           ref={interludeRef}
           className="relative z-10 mb-24 flex min-h-[420px] items-center justify-center overflow-hidden border-y border-border-subtle/70"
         >
-          <motion.img
-            style={{ y: interludeY }}
-            src="/wedding/20240519122511_IMG_9785.JPG"
-            alt="Thái Sơn & Khánh Trân"
-            className="absolute inset-0 h-[125%] w-full object-cover opacity-35"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-canvas via-black/45 to-canvas" />
+          <motion.div style={{ y: interludeY }} className="absolute inset-0 h-[125%] w-full">
+            <CinemaImage
+              src={interludePhoto.full}
+              blurSrc={interludePhoto.blur}
+              alt={interludePhoto.alt}
+              wrapperClassName="h-full w-full"
+              className="h-full w-full object-cover opacity-35"
+            />
+          </motion.div>
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-canvas via-black/45 to-canvas" />
           <motion.blockquote
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -661,7 +623,7 @@ export function App() {
           </motion.blockquote>
         </section>
 
-        {/* Interactive Bento Gallery */}
+        {/* Interactive Bento Gallery (crisp fast thumb + LQIP blur-up!) */}
         <section id="gallery" className="relative z-10 mx-auto max-w-6xl px-5 pb-24">
           <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap gap-2 rounded-2xl border border-border-subtle bg-surface/85 p-1.5 backdrop-blur-xl">
@@ -699,25 +661,26 @@ export function App() {
               {visible.map((photo, idx) => (
                 <motion.button
                   layout
-                  key={photo.src}
+                  key={photo.id}
                   type="button"
-                  initial={{ opacity: 0, filter: 'blur(6px)', scale: 0.94 }}
-                  animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.92 }}
-                  transition={{ duration: 0.4 }}
+                  transition={{ duration: 0.35 }}
                   onClick={() => setLightboxIndex(idx)}
                   className={`group relative cursor-pointer overflow-hidden rounded-3xl border border-border-subtle bg-surface text-left transition-colors hover:border-gold/50 ${
                     photo.span === 'wide' ? 'sm:col-span-2' : ''
                   } ${photo.span === 'tall' ? 'sm:row-span-2' : ''}`}
                 >
                   <CinemaImage
-                    src={photo.src}
+                    src={photo.thumb}
+                    blurSrc={photo.blur}
                     alt={photo.alt}
                     wrapperClassName="h-full w-full"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                  <div className="absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 items-center justify-between p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                     <span className="text-xs font-medium text-white">{photo.alt}</span>
                     <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-gold backdrop-blur-md">
                       <ZoomIn className="h-4 w-4" />
@@ -791,7 +754,7 @@ export function App() {
           <span>{likes}</span>
         </motion.button>
 
-        {/* Cinema Lightbox with Thumbnail Filmstrip */}
+        {/* Cinema Lightbox (full WebP + instant LQIP blur-up + fast thumb strip!) */}
         <AnimatePresence>
           {lightboxIndex !== null && visible[lightboxIndex] && (
             <motion.div
@@ -825,7 +788,7 @@ export function App() {
               </button>
 
               <motion.figure
-                key={visible[lightboxIndex].src}
+                key={visible[lightboxIndex].id}
                 initial={{ opacity: 0, scale: 0.92 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.92 }}
@@ -834,7 +797,8 @@ export function App() {
                 className="flex max-h-[76vh] max-w-[90vw] flex-col items-center gap-3"
               >
                 <CinemaImage
-                  src={visible[lightboxIndex].src}
+                  src={visible[lightboxIndex].full}
+                  blurSrc={visible[lightboxIndex].blur}
                   alt={visible[lightboxIndex].alt}
                   priority
                   wrapperClassName="max-h-[70vh] max-w-[90vw] rounded-2xl shadow-2xl"
@@ -851,7 +815,7 @@ export function App() {
               >
                 {visible.map((thumb, idx) => (
                   <button
-                    key={thumb.src}
+                    key={thumb.id}
                     type="button"
                     onClick={() => setLightboxIndex(idx)}
                     className={`h-12 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border transition-all ${
@@ -860,7 +824,7 @@ export function App() {
                         : 'border-white/15 opacity-45 hover:opacity-80'
                     }`}
                   >
-                    <img src={thumb.src} alt={thumb.alt} className="h-full w-full object-cover" />
+                    <img src={thumb.thumb} alt={thumb.alt} className="h-full w-full object-cover" />
                   </button>
                 ))}
               </div>
