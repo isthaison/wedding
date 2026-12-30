@@ -138,6 +138,7 @@ function TiltCard({
 export function App() {
   const [introOpen, setIntroOpen] = useState(true)
   const [heroReady, setHeroReady] = useState(false)
+  const [loadPct, setLoadPct] = useState(12)
   const [tab, setTab] = useState<TabId>('all')
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
   const [likes, setLikes] = useState(520)
@@ -171,11 +172,22 @@ export function App() {
   const heroPhoto = byId('p01')
   const interludePhoto = byId('p03')
 
+  // Smooth film-gate loading progress tied to real hero image load
+  useEffect(() => {
+    const step = window.setInterval(() => {
+      setLoadPct((p) => {
+        if (heroReady) return Math.min(100, p + 18)
+        return p < 88 ? p + Math.max(2, Math.floor((90 - p) * 0.14)) : p
+      })
+    }, 90)
+    return () => window.clearInterval(step)
+  }, [heroReady])
+
   useEffect(() => {
     const minTimer = window.setTimeout(() => {
       if (heroReady) setIntroOpen(false)
-    }, 1500)
-    const maxTimer = window.setTimeout(() => setIntroOpen(false), 3000)
+    }, 1650)
+    const maxTimer = window.setTimeout(() => setIntroOpen(false), 3200)
     return () => {
       window.clearTimeout(minTimer)
       window.clearTimeout(maxTimer)
@@ -252,42 +264,108 @@ export function App() {
       }
       className="relative"
     >
-      {/* Theatrical Opening Title Curtain */}
+      {/* Theatrical Opening Title Curtain with Stroke-Draw SO95 Logo */}
       <AnimatePresence>
         {introOpen && (
           <motion.div
             initial={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } }}
-            className="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-[#040406]"
+            exit={{
+              opacity: 0,
+              scale: 1.04,
+              filter: 'blur(8px)',
+              transition: { duration: 0.95, ease: [0.22, 1, 0.36, 1] },
+            }}
+            className="fixed inset-0 z-[120] flex flex-col items-center justify-center overflow-hidden bg-[#040406]"
           >
+            {/* Ambient drifting dust on intro curtain */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+              {AMBIENT_DOTS.slice(0, 12).map((d) => (
+                <span
+                  key={`intro-${d.id}`}
+                  style={
+                    {
+                      left: d.left,
+                      top: d.top,
+                      width: d.size,
+                      height: d.size,
+                      '--duration': d.duration,
+                      '--delay': d.delay,
+                    } as React.CSSProperties
+                  }
+                  className="animate-float-slow absolute rounded-full bg-gold/45 blur-[1px]"
+                />
+              ))}
+            </div>
+
             <motion.p
-              initial={{ opacity: 0, letterSpacing: '0.5em' }}
-              animate={{ opacity: 1, letterSpacing: '0.32em' }}
+              initial={{ opacity: 0, letterSpacing: '0.55em' }}
+              animate={{ opacity: 1, letterSpacing: '0.35em' }}
               transition={{ duration: 0.9 }}
-              className="mb-5 text-[11px] uppercase text-gold/80"
+              className="mb-6 text-[10px] uppercase text-gold/75"
             >
               A Film By
             </motion.p>
+
             <motion.div
-              initial={{ opacity: 0, scale: 0.88, filter: 'blur(8px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 1, delay: 0.15 }}
+              initial={{ opacity: 0, scale: 0.92 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.6 }}
             >
-              <SO95Logo className="h-36 w-36 sm:h-40 sm:w-40" />
+              <SO95Logo animated className="h-32 w-32 sm:h-40 sm:w-40" />
             </motion.div>
-            <div className="relative mt-7 h-px w-48 overflow-hidden bg-white/15">
-              <div className="animate-shimmer h-full w-full bg-gradient-to-r from-transparent via-gold to-transparent" />
+
+            <div className="mt-8 flex w-52 flex-col items-center gap-2.5">
+              <div className="h-[1.5px] w-full overflow-hidden rounded-full bg-white/12">
+                <motion.div
+                  initial={{ width: '0%' }}
+                  animate={{ width: `${loadPct}%` }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  className="h-full bg-gradient-to-r from-indigo-300 via-gold to-pink-300"
+                />
+              </div>
+              <div className="flex w-full items-center justify-between text-[10px] font-medium tracking-[0.22em] text-zinc-500 uppercase tabular-nums">
+                <span>Developing</span>
+                <span className="text-gold/85">{loadPct}%</span>
+              </div>
             </div>
+
             <button
               type="button"
               onClick={() => setIntroOpen(false)}
-              className="mt-10 cursor-pointer text-[11px] uppercase tracking-[0.25em] text-zinc-500 transition-colors hover:text-gold"
+              className="mt-10 cursor-pointer text-[10px] uppercase tracking-[0.28em] text-zinc-600 transition-colors hover:text-gold"
             >
               Bỏ qua intro
             </button>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* Desktop Scene Selector Dots (right edge) */}
+      <nav
+        aria-label="Chọn cảnh phim"
+        className="fixed top-1/2 right-5 z-50 hidden -translate-y-1/2 flex-col gap-3 lg:flex"
+      >
+        {[
+          { label: 'Mở đầu', href: '#hero' },
+          { label: 'Phim', href: '#cinema' },
+          { label: 'Câu chuyện', href: '#story' },
+          { label: 'Thư viện', href: '#gallery' },
+          { label: 'Credits', href: '#credits' },
+        ].map((item) => (
+          <a
+            key={item.href}
+            href={item.href}
+            title={item.label}
+            aria-label={item.label}
+            className="group flex items-center justify-end gap-2.5"
+          >
+            <span className="rounded bg-black/70 px-2 py-0.5 text-[10px] tracking-widest text-gold/90 uppercase opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+              {item.label}
+            </span>
+            <span className="h-2 w-2 rounded-full border border-gold/50 bg-transparent transition-all group-hover:scale-125 group-hover:bg-gold" />
+          </a>
+        ))}
+      </nav>
 
       <SiteShell activePath="/wedding/">
         <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-[55]" />
@@ -344,6 +422,7 @@ export function App() {
 
         {/* Ultra-Cinematic Hero */}
         <section
+          id="hero"
           ref={heroRef}
           className="relative z-10 flex min-h-[94vh] items-center justify-center overflow-hidden border-b border-border-subtle/70"
         >
@@ -549,7 +628,7 @@ export function App() {
         </section>
 
         {/* Split-Screen Editorial Love Story Chapters */}
-        <section className="relative z-10 mx-auto max-w-6xl space-y-24 px-5 pb-24">
+        <section id="story" className="relative z-10 mx-auto max-w-6xl space-y-24 px-5 pb-24">
           {EDITORIAL_SCENES.map((scene) => (
             <div
               key={scene.act}
@@ -693,7 +772,7 @@ export function App() {
         </section>
 
         {/* Film End Credits */}
-        <section className="relative z-10 border-t border-border-subtle/70 bg-black/55 py-24 text-center">
+        <section id="credits" className="relative z-10 border-t border-border-subtle/70 bg-black/55 py-24 text-center">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
