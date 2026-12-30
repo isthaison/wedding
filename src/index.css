@@ -3,13 +3,14 @@
 @theme {
   --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
-  --color-canvas: #070709;
-  --color-surface: #101016;
-  --color-surface-hover: #171722;
-  --color-border-subtle: #222230;
+  --color-canvas: #050507;
+  --color-surface: #0d0d13;
+  --color-surface-hover: #151520;
+  --color-border-subtle: #20202e;
   --color-brand: #6366f1;
   --color-brand-soft: #818cf8;
   --color-accent: #ec4899;
+  --color-gold: #e7c98f;
 }
 
 @layer base {
@@ -24,79 +25,59 @@
     min-height: 100vh;
     overflow-x: hidden;
     background:
-      radial-gradient(ellipse 90% 55% at 50% -15%, rgba(236, 72, 153, 0.14), transparent),
-      radial-gradient(ellipse 70% 50% at 85% 20%, rgba(99, 102, 241, 0.14), transparent),
-      radial-gradient(ellipse 65% 45% at 15% 65%, rgba(168, 85, 247, 0.1), transparent),
+      radial-gradient(ellipse 90% 55% at 50% -15%, rgba(231, 201, 143, 0.1), transparent),
+      radial-gradient(ellipse 75% 50% at 88% 18%, rgba(236, 72, 153, 0.12), transparent),
+      radial-gradient(ellipse 70% 50% at 12% 68%, rgba(99, 102, 241, 0.12), transparent),
       var(--color-canvas);
   }
 }
 
-/* Subtle cinema film grain overlay */
 .film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
-  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.38'/%3E%3C/svg%3E");
+  opacity: 0.055;
   mix-blend-mode: overlay;
 }
 
-@keyframes ken-burns {
-  0% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
-  }
-  100% {
-    transform: scale(1) translate3d(0, 0, 0);
-  }
+.vignette {
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.72) 100%);
 }
 
-@keyframes marquee-x {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
+@keyframes ken-burns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.12) translate3d(-1.8%, -1.2%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes marquee-left {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes marquee-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0%); }
 }
 
 @keyframes float-slow {
-  0%, 100% {
-    transform: translateY(0px) translateX(0px);
-    opacity: 0.25;
-  }
-  50% {
-    transform: translateY(-30px) translateX(14px);
-    opacity: 0.8;
-  }
+  0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0.2; }
+  50% { transform: translateY(-34px) translateX(14px); opacity: 0.85; }
 }
 
 @keyframes heart-rise {
-  0% {
-    transform: translate(-50%, 0) scale(0.65) rotate(-10deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(calc(-50% + var(--drift, 0px)), -280px) scale(1.4) rotate(14deg);
-    opacity: 0;
-  }
+  0% { transform: translate(-50%, 0) scale(0.6) rotate(-10deg); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--drift, 0px)), -300px) scale(1.45) rotate(16deg); opacity: 0; }
 }
 
-.animate-ken-burns {
-  animation: ken-burns 26s ease-in-out infinite;
+@keyframes shimmer-line {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
 }
 
-.animate-marquee {
-  animation: marquee-x 38s linear infinite;
-}
-
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-.animate-float-slow {
-  animation: float-slow var(--duration, 7s) ease-in-out var(--delay, 0s) infinite;
-}
-
-.animate-heart-rise {
-  animation: heart-rise 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
+.animate-ken-burns { animation: ken-burns 24s ease-in-out infinite; }
+.animate-marquee-left { animation: marquee-left 42s linear infinite; }
+.animate-marquee-right { animation: marquee-right 46s linear infinite; }
+.animate-marquee-left:hover,
+.animate-marquee-right:hover { animation-play-state: paused; }
+.animate-float-slow { animation: float-slow var(--duration, 7s) ease-in-out var(--delay, 0s) infinite; }
+.animate-heart-rise { animation: heart-rise 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.animate-shimmer { animation: shimmer-line 2.8s ease-in-out infinite; }
