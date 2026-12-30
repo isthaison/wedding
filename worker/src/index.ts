@@ -5,7 +5,9 @@ export interface Env {
   RATE_LIMIT_SALT: string
   APPROVE_SECRET: string
   RESEND_API_KEY?: string
-  NOTIFY_EMAIL: string
+  GAS_MAIL_URL?: string
+  MAIL_RELAY_SECRET?: string
+  NOTIFY_EMAIL?: string
   ALLOWED_ORIGINS: string
   TURNSTILE_HOSTNAMES: string
   TURNSTILE_ACTION: string
@@ -198,19 +200,22 @@ async function sendModerationEmail(
   name: string,
   message: string,
 ): Promise<void> {
-  if (!env.RESEND_API_KEY || !env.NOTIFY_EMAIL || !env.APPROVE_SECRET) return
+  if (!env.APPROVE_SECRET) return
+  if (!env.GAS_MAIL_URL && !env.RESEND_API_KEY) return
+
   const exp = Math.floor(Date.now() / 1000) + LINK_TTL_SEC
   const approveSig = await hmacHex(env.APPROVE_SECRET, `${id}:approve:${exp}`)
   const deleteSig = await hmacHex(env.APPROVE_SECRET, `${id}:delete:${exp}`)
   const approveUrl = `${origin}/moderate?id=${id}&action=approve&exp=${exp}&sig=${approveSig}`
   const deleteUrl = `${origin}/moderate?id=${id}&action=delete&exp=${exp}&sig=${deleteSig}`
+  const subject = `💌 Lời chúc mới từ ${name}`
 
   const html = `
     <div style="font-family:Inter,Arial,sans-serif;max-width:520px;margin:0 auto;padding:28px;background:#0d0d13;color:#f4f4f5;border-radius:16px;border:1px solid #262638">
       <p style="margin:0 0 8px;font-size:11px;letter-spacing:2px;color:#e7c98f;text-transform:uppercase">Sổ lưu bút đám cưới</p>
       <h2 style="margin:0 0 18px;font-size:20px;color:#ffffff">Lời chúc mới từ ${escapeHtml(name)}</h2>
       <div style="background:#161622;border-left:3px solid #e7c98f;padding:16px;border-radius:8px;margin-bottom:24px;white-space:pre-wrap;color:#e4e4e7;line-height:1.6">“${escapeHtml(message)}”</div>
-      <div style="display:flex;gap:12px">
+      <div>
         <a href="${approveUrl}" style="display:inline-block;padding:12px 22px;background:#e7c98f;color:#09090b;text-decoration:none;border-radius:999px;font-weight:700;font-size:13px">✓ Duyệt &amp; hiển thị</a>
         <a href="${deleteUrl}" style="display:inline-block;padding:12px 20px;background:#26171d;color:#fda4af;border:1px solid #7f1d35;text-decoration:none;border-radius:999px;font-weight:600;font-size:13px;margin-left:10px">✕ Xoá bỏ</a>
       </div>
@@ -218,19 +223,36 @@ async function sendModerationEmail(
     </div>
   `
 
-  await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      from: 'Wedding Guestbook <onboarding@resend.dev>',
-      to: [env.NOTIFY_EMAIL],
-      subject: `💌 Lời chúc mới từ ${name}`,
-      html,
-    }),
-  })
+  // Preferred: Google Apps Script Gmail relay (no domain or external SaaS needed)
+  if (env.GAS_MAIL_URL && env.MAIL_RELAY_SECRET) {
+    await fetch(env.GAS_MAIL_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        secret: env.MAIL_RELAY_SECRET,
+        subject,
+        html,
+      }),
+    })
+    return
+  }
+
+  // Fallback: Resend API
+  if (env.RESEND_API_KEY && env.NOTIFY_EMAIL) {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: 'Wedding Guestbook <onboarding@resend.dev>',
+        to: [env.NOTIFY_EMAIL],
+        subject,
+        html,
+      }),
+    })
+  }
 }
 
 export default {
