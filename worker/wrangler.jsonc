@@ -11,8 +11,7 @@
   "vars": {
     "ALLOWED_ORIGINS": "https://isthaison.github.io",
     "TURNSTILE_HOSTNAMES": "isthaison.github.io",
-    "TURNSTILE_ACTION": "wedding_wish",
-    "NOTIFY_EMAIL": "is.thaison@gmail.com"
+    "TURNSTILE_ACTION": "wedding_wish"
   },
   "d1_databases": [
     {
