@@ -15,6 +15,7 @@ declare global {
           sitekey: string
           action?: string
           theme?: 'dark' | 'light' | 'auto'
+          size?: 'normal' | 'flexible' | 'compact'
           callback?: (token: string) => void
           'expired-callback'?: () => void
           'error-callback'?: () => void
@@ -68,6 +69,7 @@ export function Guestbook() {
         sitekey: TURNSTILE_SITEKEY,
         action: TURNSTILE_ACTION,
         theme: 'dark',
+        size: 'flexible',
         callback: (token) => setTurnstileToken(token),
         'expired-callback': () => setTurnstileToken(''),
         'error-callback': () => setTurnstileToken(''),
@@ -209,7 +211,10 @@ export function Guestbook() {
             </div>
           </div>
 
-          <div ref={widgetRef} className="min-h-[65px] overflow-hidden rounded-xl" />
+          <div
+            ref={widgetRef}
+            className="flex min-h-[65px] w-full items-center justify-center overflow-hidden rounded-xl"
+          />
 
           {status && (
             <div
