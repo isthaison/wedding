@@ -23,7 +23,7 @@ function doPost(e) {
         .setMimeType(ContentService.MimeType.JSON);
     }
 
-    var to = notifyEmail || Session.getActiveUser().getEmail();
+    var to = notifyEmail || Session.getEffectiveUser().getEmail();
     var subject = String(body.subject || 'Lời chúc mới').slice(0, 140);
     var htmlBody = String(body.html || '');
 
