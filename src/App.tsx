@@ -23,7 +23,7 @@ import { SiteShell } from './components/SiteShell'
 import { CinemaImage } from './components/CinemaImage'
 import { SO95Logo } from './components/SO95Logo'
 import { Guestbook } from './components/Guestbook'
-import { ambientAudio } from './ambientAudio'
+import { ambientAudio, AMBIENT_TRACKS } from './ambientAudio'
 import { PHOTOS } from './galleryData'
 
 const byId = (id: string) => PHOTOS.find((p) => p.id === id) ?? PHOTOS[0]
@@ -147,6 +147,7 @@ export function App() {
   const [slideIdx, setSlideIdx] = useState(0)
   const [autoPlay, setAutoPlay] = useState(true)
   const [soundOn, setSoundOn] = useState(false)
+  const [trackIdx, setTrackIdx] = useState(0)
   const [pointer, setPointer] = useState({ x: 50, y: 30 })
 
   const heroRef = useRef<HTMLElement | null>(null)
@@ -234,10 +235,22 @@ export function App() {
       ambientAudio.stop()
       setSoundOn(false)
     } else {
-      ambientAudio.start()
+      ambientAudio.start(trackIdx)
       setSoundOn(true)
     }
   }
+
+  const switchTrack = (dir: -1 | 1) => {
+    const nextIdx = (trackIdx + dir + AMBIENT_TRACKS.length) % AMBIENT_TRACKS.length
+    setTrackIdx(nextIdx)
+    ambientAudio.setTrack(nextIdx)
+    if (!soundOn) {
+      ambientAudio.start(nextIdx)
+      setSoundOn(true)
+    }
+  }
+
+  const activeTrack = AMBIENT_TRACKS[trackIdx]
 
   const sendLove = () => {
     setLikes((n) => n + 1)
@@ -417,9 +430,40 @@ export function App() {
           ))}
         </div>
 
-        <div className="fixed bottom-6 left-5 z-50 hidden items-center gap-2 rounded-full border border-white/15 bg-black/60 px-3.5 py-2 text-[10px] font-medium tracking-[0.2em] text-zinc-300 uppercase backdrop-blur-xl sm:inline-flex">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
-          24 FPS · 2.39:1 · {activeSlide.chapter}
+        {/* Floating Cinema Soundtrack Mini-Player (bottom-left) */}
+        <div className="fixed bottom-6 left-5 z-50 hidden items-center gap-2 rounded-full border border-white/15 bg-black/70 px-3 py-1.5 text-xs text-zinc-200 backdrop-blur-xl sm:inline-flex">
+          <button
+            type="button"
+            onClick={() => switchTrack(-1)}
+            aria-label="Bản trước"
+            className="cursor-pointer rounded-full p-1 text-zinc-400 transition-colors hover:text-gold"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleSound}
+            aria-label={soundOn ? 'Tạm dừng nhạc' : 'Phát nhạc'}
+            className="inline-flex cursor-pointer items-center gap-2 px-1"
+          >
+            {soundOn ? <Pause className="h-3.5 w-3.5 text-gold" /> : <Play className="h-3.5 w-3.5 text-zinc-300" />}
+            <span className="min-w-[78px] text-left">
+              <span className="block text-[11px] font-medium leading-tight text-white">
+                {activeTrack.title}
+              </span>
+              <span className="block text-[9px] leading-tight text-zinc-400">
+                {activeTrack.subtitle}
+              </span>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => switchTrack(1)}
+            aria-label="Bản tiếp theo"
+            className="cursor-pointer rounded-full p-1 text-zinc-400 transition-colors hover:text-gold"
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
         </div>
 
         {/* Ultra-Cinematic Hero */}
@@ -505,7 +549,7 @@ export function App() {
                 className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-black/45 px-5 py-3 text-sm font-medium text-white backdrop-blur-md transition-all hover:border-gold/70 hover:text-gold"
               >
                 {soundOn ? <Music className="h-4 w-4 animate-pulse text-gold" /> : <VolumeX className="h-4 w-4" />}
-                {soundOn ? 'Nhạc nền: Bật' : 'Bật nhạc nền'}
+                {soundOn ? `Đang phát: ${activeTrack.title}` : 'Bật nhạc nền'}
               </button>
             </motion.div>
           </motion.div>
